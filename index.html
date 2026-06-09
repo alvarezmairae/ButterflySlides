@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Butterfly Slides — A Gallery of Wings</title>
+  <style>
+    :root {
+      --bg: #0d0f1a;
+      --accent: #ffb347;
+      --accent2: #8a5cff;
+      --text: #f5f5fa;
+      --muted: #b8b8c8;
+      --transition: 900ms;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    html, body {
+      height: 100%;
+      font-family: "Georgia", "Times New Roman", serif;
+      background: radial-gradient(ellipse at top, #1a1d33 0%, var(--bg) 70%);
+      color: var(--text);
+      overflow: hidden;
+    }
+
+    .stage {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Slides */
+    .slide {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      visibility: hidden;
+      transform: scale(1.06);
+      transition: opacity var(--transition) ease,
+                  transform 6s ease,
+                  visibility var(--transition);
+    }
+
+    .slide.active {
+      opacity: 1;
+      visibility: visible;
+      transform: scale(1);
+      z-index: 2;
+    }
+
+    .slide img {
+      max-width: 82vw;
+      max-height: 78vh;
+      border-radius: 18px;
+      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6),
+                  0 0 0 1px rgba(255, 255, 255, 0.06);
+      object-fit: contain;
+    }
+
+    /* Caption */
+    .caption {
+      position: absolute;
+      bottom: 9vh;
+      left: 50%;
+      transform: translateX(-50%);
+      text-align: center;
+      max-width: 80vw;
+      padding: 18px 34px;
+      background: rgba(13, 15, 26, 0.55);
+      backdrop-filter: blur(10px);
+      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      z-index: 5;
+    }
+
+    .caption h2 {
+      font-size: clamp(1.4rem, 3vw, 2.4rem);
+      font-weight: 600;
+      letter-spacing: 0.5px;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .caption p {
+      margin-top: 6px;
+      font-size: clamp(0.85rem, 1.6vw, 1.05rem);
+      color: var(--muted);
+      font-style: italic;
+    }
+
+    /* Title overlay */
+    .header {
+      position: absolute;
+      top: 5vh;
+      left: 50%;
+      transform: translateX(-50%);
+      text-align: center;
+      z-index: 5;
+      pointer-events: none;
+    }
+
+    .header h1 {
+      font-size: clamp(1.6rem, 4vw, 3rem);
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      font-weight: 400;
+      opacity: 0.92;
+    }
+
+    .header .flutter {
+      display: inline-block;
+      animation: flutter 3s ease-in-out infinite;
+    }
+
+    @keyframes flutter {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      50%      { transform: translateY(-8px) rotate(-4deg); }
+    }
+
+    /* Controls */
+    .controls {
+      position: absolute;
+      bottom: 3vh;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      z-index: 6;
+    }
+
+    .controls button {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      color: var(--text);
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      font-size: 1.1rem;
+      cursor: pointer;
+      transition: background 0.25s, transform 0.15s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .controls button:hover {
+      background: rgba(255, 255, 255, 0.2);
+      transform: scale(1.08);
+    }
+
+    .dots {
+      display: flex;
+      gap: 10px;
+    }
+
+    .dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.25);
+      cursor: pointer;
+      transition: background 0.3s, transform 0.3s;
+    }
+
+    .dot.active {
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      transform: scale(1.25);
+    }
+
+    /* Progress bar */
+    .progress {
+      position: absolute;
+      top: 0;
+      left: 0;
+      height: 4px;
+      width: 100%;
+      background: rgba(255, 255, 255, 0.08);
+      z-index: 7;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+    }
+
+    .progress-fill.run {
+      animation: fill 6s linear forwards;
+    }
+
+    @keyframes fill {
+      from { width: 0; }
+      to   { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="stage">
+    <div class="progress"><div class="progress-fill" id="progress"></div></div>
+
+    <div class="header">
+      <h1><span class="flutter">🦋</span> Butterfly Slides</h1>
+    </div>
+
+    <div class="slide active" data-title="The Swallowtail" data-desc="Papilio machaon resting on a crimson bloom">
+      <img src="image1.png" alt="Swallowtail butterfly on a red flower" />
+    </div>
+
+    <div class="slide" data-title="The Monarch" data-desc="A migrant king pausing on a golden petal">
+      <img src="image2.png" alt="Monarch butterfly on an orange flower" />
+    </div>
+
+    <div class="slide" data-title="The Red-Spotted Purple" data-desc="Iridescent blues against a soft summer green">
+      <img src="image3.png" alt="Red-spotted purple butterfly on a magenta flower" />
+    </div>
+
+    <div class="caption" id="caption">
+      <h2>The Swallowtail</h2>
+      <p>Papilio machaon resting on a crimson bloom</p>
+    </div>
+
+    <div class="controls">
+      <button id="prev" aria-label="Previous">&#10094;</button>
+      <button id="play" aria-label="Play / Pause">&#10074;&#10074;</button>
+      <div class="dots" id="dots"></div>
+      <button id="next" aria-label="Next">&#10095;</button>
+    </div>
+  </div>
+
+  <script>
+    const slides   = Array.from(document.querySelectorAll(".slide"));
+    const caption  = document.getElementById("caption");
+    const dotsWrap = document.getElementById("dots");
+    const progress = document.getElementById("progress");
+    const playBtn  = document.getElementById("play");
+    const DURATION = 6000;
+
+    let current = 0;
+    let playing = true;
+    let timer   = null;
+
+    // Build dots
+    slides.forEach((_, i) => {
+      const dot = document.createElement("div");
+      dot.className = "dot" + (i === 0 ? " active" : "");
+      dot.addEventListener("click", () => goTo(i));
+      dotsWrap.appendChild(dot);
+    });
+    const dots = Array.from(dotsWrap.children);
+
+    function render() {
+      slides.forEach((s, i) => s.classList.toggle("active", i === current));
+      dots.forEach((d, i) => d.classList.toggle("active", i === current));
+
+      const s = slides[current];
+      caption.innerHTML =
+        `<h2>${s.dataset.title}</h2><p>${s.dataset.desc}</p>`;
+
+      // restart progress animation
+      progress.classList.remove("run");
+      void progress.offsetWidth;
+      if (playing) progress.classList.add("run");
+    }
+
+    function next() { current = (current + 1) % slides.length; render(); }
+    function prev() { current = (current - 1 + slides.length) % slides.length; render(); }
+    function goTo(i) { current = i; render(); restart(); }
+
+    function start() {
+      stop();
+      timer = setInterval(next, DURATION);
+    }
+    function stop() { if (timer) clearInterval(timer); timer = null; }
+    function restart() { if (playing) start(); }
+
+    function togglePlay() {
+      playing = !playing;
+      playBtn.innerHTML = playing ? "&#10074;&#10074;" : "&#9654;";
+      if (playing) { start(); progress.classList.add("run"); }
+      else { stop(); progress.classList.remove("run"); }
+    }
+
+    document.getElementById("next").addEventListener("click", () => { next(); restart(); });
+    document.getElementById("prev").addEventListener("click", () => { prev(); restart(); });
+    playBtn.addEventListener("click", togglePlay);
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowRight") { next(); restart(); }
+      if (e.key === "ArrowLeft")  { prev(); restart(); }
+      if (e.key === " ")          { e.preventDefault(); togglePlay(); }
+    });
+
+    render();
+    start();
+  </script>
+</body>
+</html>
